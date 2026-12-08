@@ -88,6 +88,12 @@ h3.round:first-of-type{margin-top:4px}
 .hint.err{background:var(--badbg); border:1px solid var(--bad); color:var(--ink)}
 .hint.done{background:var(--okbg); border:1px solid var(--ok); color:var(--ink)}
 .hint .note{display:block; margin-top:6px; font-size:.9rem; color:var(--muted)}
+.hint-box{display:none; margin-top:12px; border-radius:10px; padding:12px 14px; font-size:.93rem; background:var(--gold); border:1px solid var(--goldline)}
+.hint-box.show{display:block}
+.hint-box strong{display:block; margin-bottom:4px; color:var(--accent)}
+.hint-box ul{margin:4px 0 0; padding-left:20px}
+.retry-reminder{display:none; margin-top:12px; border-radius:10px; padding:12px 14px; font-size:.95rem; font-weight:700; background:var(--badbg); border:2px solid var(--bad)}
+.retry-reminder.show{display:block}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .shake{animation:shake .3s ease 2}
 @media (prefers-reduced-motion: reduce){ .shake{animation:none} }
@@ -188,7 +194,7 @@ footer.src{position:relative; z-index:1; max-width:860px; margin:0 auto; padding
   <section class="act" id="hd1">
     <h2>HĐ1 — Nối đúng “căn cước” của chất độc: liều độc và triệu chứng nhận diện</h2>
     <p class="lo">Mục tiêu: LO6, LO7, LO8</p>
-    <div class="debai"><strong>Đề bài:</strong> Kéo mỗi thẻ chất độc vào đúng ngăn liều độc (Vòng A) và kéo mỗi nhóm triệu chứng vào đúng ngăn chất độc (Vòng B). Làm xong cả hai vòng mới được tính hoàn thành.</div>
+    <div class="debai"><strong>Đề bài:</strong> Hãy kéo thả mỗi thẻ chất độc vào đúng ngăn liều độc (Vòng A) và kéo mỗi nhóm triệu chứng vào đúng ngăn chất độc (Vòng B). Làm xong cả hai vòng mới được tính hoàn thành.</div>
 
     <h3 class="round">Vòng A — Nối chất độc với liều độc</h3>
     <p class="score-line">Đã nối đúng: <b id="scoreA">0/4</b></p>
@@ -222,13 +228,16 @@ footer.src{position:relative; z-index:1; max-width:860px; margin:0 auto; padding
     </div>
     <div class="hint" id="hintB" role="status"></div>
     <div class="hint" id="hintHD1Done" role="status"></div>
+    <div class="hint-box" id="hd1HintBox" role="status"></div>
+    <div class="retry-reminder" id="hd1Reminder" role="status">Bạn chỉ còn 1 lần làm lại. Hãy đọc kỹ lý thuyết trước khi làm lần 2 — chỉ khi làm đúng bạn mới hoàn thành hoạt động này, vì vậy hãy tập trung làm bài.</div>
+    <button class="btn secondary" type="button" id="hd1Retry">Làm lại</button>
   </section>
 
   <!-- ============ HĐ2 ============ -->
   <section class="act" id="hd2">
     <h2>HĐ2 — Sắp xếp: Vẽ lại diễn tiến ngộ độc cấp opioid</h2>
     <p class="lo">Mục tiêu: LO4</p>
-    <div class="debai"><strong>Đề bài:</strong> Kéo 6 thẻ dưới đây vào đúng thứ tự diễn tiến của ngộ độc cấp liều cao các opiat, từ lúc dùng liều cao đến lúc tử vong.</div>
+    <div class="debai"><strong>Đề bài:</strong> Hãy sắp xếp 6 thẻ dưới đây vào đúng thứ tự diễn tiến của ngộ độc cấp liều cao các opiat, từ lúc dùng liều cao đến lúc tử vong.</div>
     <p class="score-line">Trên điện thoại: dùng nút ↑ ↓ ở mỗi thẻ để di chuyển. Trên máy tính: kéo – thả thẻ hoặc dùng nút ↑ ↓.</p>
     <ol class="order-list" id="orderList">
       <li class="order-item" draggable="true" data-id="a"><span class="pos"></span><span class="txt">Ngừng thở, tím tái.</span><span class="mvbtns"><button type="button" data-mv="-1" aria-label="Di chuyển lên">↑</button><button type="button" data-mv="1" aria-label="Di chuyển xuống">↓</button></span></li>
@@ -239,7 +248,10 @@ footer.src{position:relative; z-index:1; max-width:860px; margin:0 auto; padding
       <li class="order-item" draggable="true" data-id="c"><span class="pos"></span><span class="txt">Chết sau 2–3 giờ do suy hô hấp.</span><span class="mvbtns"><button type="button" data-mv="-1" aria-label="Di chuyển lên">↑</button><button type="button" data-mv="1" aria-label="Di chuyển xuống">↓</button></span></li>
     </ol>
     <button class="btn" type="button" id="checkOrder">Kiểm tra</button>
+    <button class="btn secondary" type="button" id="retryOrder">Làm lại</button>
     <div class="feedback" id="orderFb" role="status"></div>
+    <div class="hint-box" id="hd2HintBox" role="status"></div>
+    <div class="retry-reminder" id="hd2Reminder" role="status">Bạn chỉ còn 1 lần làm lại. Hãy đọc kỹ lý thuyết trước khi làm lần 2 — chỉ khi làm đúng bạn mới hoàn thành hoạt động này, vì vậy hãy tập trung làm bài.</div>
     <div class="timeline-box" id="timelineBox">
       <h3 class="round">Sơ đồ diễn tiến ngộ độc cấp opioid</h3>
       <div id="timelineSvgWrap"></div>
@@ -251,7 +263,7 @@ footer.src{position:relative; z-index:1; max-width:860px; margin:0 auto; padding
   <section class="act" id="hd3">
     <h2>HĐ3 — Ca trực cấp cứu</h2>
     <p class="lo">Mục tiêu: LO4, LO7, LO8</p>
-    <div class="debai"><strong>Đề bài:</strong> Bạn là dược sĩ trực cấp cứu. Ba bệnh nhân đến cùng lúc, mỗi người một dấu vết khác nhau. Đọc kỹ từng ca, chọn đúng chất độc và đúng xử trí — mỗi quyết định đều có giải thích vì sao.</div>
+    <div class="debai"><strong>Đề bài:</strong> Hãy chọn chất độc và xử trí đúng cho mỗi ca: bạn là dược sĩ trực cấp cứu, ba bệnh nhân đến cùng lúc, mỗi người một dấu vết khác nhau. Đọc kỹ từng ca, chọn đúng chất độc và đúng xử trí — mỗi quyết định đều có giải thích vì sao.</div>
     <div class="scenario">21 giờ, bạn là dược sĩ trực cấp cứu. Ba bệnh nhân được đưa đến cùng lúc, mỗi người một dấu hiệu khác nhau. Bạn có 3 quyết định phải đưa ra trước khi bác sĩ trực đến. Tình huống giả định, không phải ca bệnh thật.</div>
     <p class="score-line">Đã ra đúng: <b id="scoreHD3">0/3</b> quyết định</p>
 
@@ -267,6 +279,7 @@ footer.src{position:relative; z-index:1; max-width:860px; margin:0 auto; padding
       <label class="why-label" for="why1">Viết căn cứ của bạn (không bắt buộc)</label>
       <textarea class="why" id="why1" placeholder="Ví dụ: dựa vào triệu chứng… và mục… của bài giảng"></textarea>
       <div class="fb" role="status"></div>
+      <div class="hint-box" id="hintBox1" role="status"></div>
     </div>
 
     <div class="case" data-case="2">
@@ -281,6 +294,7 @@ footer.src{position:relative; z-index:1; max-width:860px; margin:0 auto; padding
       <label class="why-label" for="why2">Viết căn cứ của bạn (không bắt buộc)</label>
       <textarea class="why" id="why2" placeholder="Ví dụ: dựa vào triệu chứng… và mục… của bài giảng"></textarea>
       <div class="fb" role="status"></div>
+      <div class="hint-box" id="hintBox2" role="status"></div>
     </div>
 
     <div class="case" data-case="3">
@@ -295,8 +309,10 @@ footer.src{position:relative; z-index:1; max-width:860px; margin:0 auto; padding
       <label class="why-label" for="why3">Viết căn cứ của bạn (không bắt buộc)</label>
       <textarea class="why" id="why3" placeholder="Ví dụ: dựa vào triệu chứng… và mục… của bài giảng"></textarea>
       <div class="fb" role="status"></div>
+      <div class="hint-box" id="hintBox3" role="status"></div>
     </div>
 
+    <div class="retry-reminder" id="hd3Reminder" role="status">Bạn chỉ còn 1 lần làm lại. Hãy đọc kỹ lý thuyết trước khi làm lần 2 — chỉ khi làm đúng bạn mới hoàn thành hoạt động này, vì vậy hãy tập trung làm bài.</div>
     <div class="hint" id="hintHD3Done" role="status"></div>
   </section>
 </div>
@@ -309,6 +325,26 @@ footer.src{position:relative; z-index:1; max-width:860px; margin:0 auto; padding
 var selectedChip = null;
 var scores = {A:0, B:0};
 var totals = {A:4, B:4};
+var hd1Attempt = 1;
+var hd1RedoUsed = false;
+var hd1HintKeys = [];
+var hd1Hints = {
+  A: {aconitin:'Ôn lại liều độc của aconitin.', atropin:'Ôn lại liều độc của atropin.', amphetamin:'Ôn lại liều độc của amphetamin.', cocain:'Ôn lại liều chết của cocain.'},
+  B: {opioid:'Ôn lại triệu chứng của opioid — co đồng tử, ức chế hô hấp, hạ thân nhiệt.', kichthich:'Ôn lại triệu chứng của chất kích thích — cocain, amphetamin.', atropin:'Ôn lại triệu chứng ngộ độc atropin — niêm mạc khô, hoang tưởng, ảo giác.', aconitin:'Ôn lại triệu chứng ngộ độc aconitin — cảm giác kim châm ở lưỡi, kiến bò ở tay, ngón chân.'}
+};
+var hd1Model = {
+  A: {aconitin:'Aconitin — LD 2–3 mg ở người lớn', atropin:'Atropin — liều độc khoảng 100 mg ở người lớn', amphetamin:'Amphetamin — LD khoảng 0,25 g ở người lớn', cocain:'Cocain — liều chết khoảng 0,5 g ở người lớn'},
+  B: {opioid:'Opioid — co đồng tử, ức chế hô hấp, hạ thân nhiệt', kichthich:'Chất kích thích (cocain, amphetamin) — giãn đồng tử, tim đập nhanh, tăng huyết áp, nhịp thở tăng', atropin:'Atropin — niêm mạc khô, không nuốt được, không nói được; hoang tưởng, ảo giác', aconitin:'Aconitin — kim châm ở lưỡi lan ra họng, mặt; kiến bò ở tay, ngón chân'}
+};
+function showHd1Hint(round, id){
+  var key = round + ':' + id;
+  if (hd1HintKeys.indexOf(key) === -1) hd1HintKeys.push(key);
+  var box = document.getElementById('hd1HintBox');
+  var items = hd1HintKeys.map(function(k){ var p = k.split(':'); return '<li>' + hd1Hints[p[0]][p[1]] + '</li>'; }).join('');
+  box.innerHTML = '<strong>Gợi ý ôn tập</strong><ul>' + items + '</ul>';
+  box.classList.add('show');
+  document.getElementById('hd1Reminder').classList.add('show');
+}
 
 function clearSelection(){
   document.querySelectorAll('.chip.selected').forEach(function(c){ c.classList.remove('selected'); });
@@ -341,10 +377,15 @@ function tryPlace(chip, zone){
   } else {
     chip.classList.add('shake');
     setTimeout(function(){ chip.classList.remove('shake'); }, 700);
-    var msg = (round==='A')
-      ? 'Sai rồi — hãy nhớ cặp ‘chất độc – liều độc’. Thử lại nhé.'
-      : 'Sai rồi — hãy nhớ cặp ‘triệu chứng – chất độc’. Thử lại nhé.';
-    showHint(round, msg, 'err');
+    if (hd1Attempt === 1){
+      var msg = (round==='A')
+        ? 'Sai rồi — hãy nhớ cặp ‘chất độc – liều độc’. Thử lại nhé.'
+        : 'Sai rồi — hãy nhớ cặp ‘triệu chứng – chất độc’. Thử lại nhé.';
+      showHint(round, msg, 'err');
+      showHd1Hint(round, chip.getAttribute('data-id'));
+    } else {
+      showHint(round, 'Đáp án đúng: ' + hd1Model[round][chip.getAttribute('data-id')] + '.', 'done');
+    }
     /* thẻ trở lại khay */
     var tray = document.getElementById('tray'+round);
     if (chip.parentElement !== tray) tray.appendChild(chip);
@@ -403,8 +444,29 @@ document.querySelectorAll('.tray').forEach(function(tray){
   });
 });
 
+document.getElementById('hd1Retry').addEventListener('click', function(){
+  if (hd1RedoUsed) return;
+  hd1RedoUsed = true;
+  hd1Attempt = 2;
+  ['A','B'].forEach(function(round){
+    var tray = document.getElementById('tray'+round);
+    document.querySelectorAll('.chip[data-round="'+round+'"]:not(.locked)').forEach(function(c){ tray.appendChild(c); });
+    var h = document.getElementById('hint'+round);
+    h.className = 'hint'; h.innerHTML = '';
+  });
+  document.getElementById('hd1HintBox').classList.remove('show');
+  document.getElementById('hd1HintBox').innerHTML = '';
+  hd1HintKeys = [];
+  document.getElementById('hd1Reminder').classList.remove('show');
+  this.disabled = true;
+  this.textContent = 'Đã dùng 1 lần làm lại';
+});
+
 /* ---------- HĐ2: sắp xếp ---------- */
 var correctOrder = ['b','d','f','e','a','c'];
+var hd2Attempt = 1;
+var hd2RedoUsed = false;
+var hd2ModelShown = false;
 var list = document.getElementById('orderList');
 function renumber(){
   list.querySelectorAll('.order-item').forEach(function(item, i){
@@ -484,6 +546,7 @@ function buildTimelineSVG(){
 var timelineSVG = buildTimelineSVG();
 document.getElementById('timelineSvgWrap').innerHTML = timelineSVG;
 document.getElementById('checkOrder').addEventListener('click', function(){
+  if (hd2ModelShown) return;
   var items = list.querySelectorAll('.order-item');
   var ok = 0;
   items.forEach(function(item, i){
@@ -497,11 +560,32 @@ document.getElementById('checkOrder').addEventListener('click', function(){
     fb.className = 'feedback show done';
     fb.innerHTML = 'Đúng hết 6/6 thẻ. Sơ đồ diễn tiến hoàn chỉnh ở dưới đây.<span style="display:block;margin-top:6px">Ghi chú: Với morphin các triệu chứng xuất hiện nhanh, với opium và các chế phẩm của nó thì chậm hơn.</span>';
     document.getElementById('timelineBox').classList.add('show');
-  } else {
+  } else if (hd2Attempt === 1){
+    hd2Attempt = 2;
     fb.className = 'feedback show info';
-    fb.innerHTML = 'Bạn đặt đúng ' + ok + '/6 thẻ. Các thẻ sai được đánh dấu đỏ — hãy thử sắp lại.';
+    fb.innerHTML = 'Bạn đặt đúng ' + ok + '/6 thẻ. Các thẻ sai được đánh dấu đỏ — hãy đọc gợi ý ôn tập rồi sắp lại.';
     document.getElementById('timelineBox').classList.remove('show');
+    var hb = document.getElementById('hd2HintBox');
+    hb.innerHTML = '<strong>Gợi ý ôn tập</strong><ul><li>Ôn lại diễn tiến ngộ độc cấp liều cao các opiat — từ lúc dùng liều cao đến lúc tử vong do suy hô hấp.</li></ul>';
+    hb.classList.add('show');
+    document.getElementById('hd2Reminder').classList.add('show');
+  } else {
+    hd2ModelShown = true;
+    fb.className = 'feedback show info';
+    fb.innerHTML = 'Bạn đặt đúng ' + ok + '/6 thẻ. Đáp án đúng theo thứ tự: 1. Dùng liều cao; 2. Sau 15–30 phút: buồn nôn và nôn, buồn ngủ; 3. Ngủ say, mất phản ứng khi kích thích, mất phản xạ mắt, nuốt; 4. Hô hấp bị ức chế; 5. Ngừng thở, tím tái; 6. Chết sau 2–3 giờ do suy hô hấp.';
+    document.getElementById('timelineBox').classList.add('show');
+    document.getElementById('hd2HintBox').classList.remove('show');
+    document.getElementById('hd2Reminder').classList.remove('show');
+    document.getElementById('checkOrder').disabled = true;
+    document.getElementById('retryOrder').disabled = true;
   }
+});
+document.getElementById('retryOrder').addEventListener('click', function(){
+  if (hd2RedoUsed || hd2ModelShown) return;
+  hd2RedoUsed = true;
+  clearMarks();
+  this.disabled = true;
+  this.textContent = 'Đã dùng 1 lần làm lại';
 });
 document.getElementById('downloadSvg').addEventListener('click', function(){
   var blob = new Blob([timelineSVG], {type:'image/svg+xml;charset=utf-8'});
@@ -514,11 +598,18 @@ document.getElementById('downloadSvg').addEventListener('click', function(){
 
 /* ---------- HĐ3: ca trực ---------- */
 var feedbacks = {
-  '1': 'Đúng — xử trí ngộ độc cấp opioid: uống than hoạt hoặc tannin, uống KMnO4 2% để oxy hóa morphin, đồng thời điều trị các triệu chứng (7.1.6). B là xử trí ngộ độc atropin; C là xử trí ngộ độc aconitin; D là xử trí ngộ độc amphetamin.',
-  '2': 'Đúng — triệu chứng kim châm ở lưỡi, kiến bò ở tay, ngón chân là dấu vết của ngộ độc aconitin trong rễ phụ tử; xử trí bằng dung dịch lugol, tannin, sưởi ấm, điều trị triệu chứng (7.5). B nhận diện sai chất độc; C nhận diện đúng nhưng xử trí sai (đó là xử trí atropin); D nhận diện sai và xử trí sai (đó là xử trí opioid).',
-  '3': 'Đúng — đồng tử giãn, niêm mạc khô không nuốt được, hoang tưởng, ảo giác là dấu vết của ngộ độc atropin trong cây Cà độc dược (họ Solanaceae); xử trí: rửa dạ dày kịp thời với dung dịch tannin 4% hoặc lugol, dùng barbiturat hay cloral hydrat để chống độc, nếu nặng làm hô hấp nhân tạo (7.4). B nhận diện sai chất độc; C nhận diện đúng nhưng xử trí sai (đó là xử trí opioid); D nhận diện sai và xử trí sai (đó là xử trí aconitin).'
+  '1': 'Đúng — xử trí ngộ độc cấp opioid: uống than hoạt hoặc tannin, uống KMnO4 2% để oxy hóa morphin, đồng thời điều trị các triệu chứng. B là xử trí ngộ độc atropin; C là xử trí ngộ độc aconitin; D là xử trí ngộ độc amphetamin.',
+  '2': 'Đúng — triệu chứng kim châm ở lưỡi, kiến bò ở tay, ngón chân là dấu vết của ngộ độc aconitin trong rễ phụ tử; xử trí bằng dung dịch lugol, tannin, sưởi ấm, điều trị triệu chứng. B nhận diện sai chất độc; C nhận diện đúng nhưng xử trí sai (đó là xử trí atropin); D nhận diện sai và xử trí sai (đó là xử trí opioid).',
+  '3': 'Đúng — đồng tử giãn, niêm mạc khô không nuốt được, hoang tưởng, ảo giác là dấu vết của ngộ độc atropin trong cây Cà độc dược (họ Solanaceae); xử trí: rửa dạ dày kịp thời với dung dịch tannin 4% hoặc lugol, dùng barbiturat hay cloral hydrat để chống độc, nếu nặng làm hô hấp nhân tạo. B nhận diện sai chất độc; C nhận diện đúng nhưng xử trí sai (đó là xử trí opioid); D nhận diện sai và xử trí sai (đó là xử trí aconitin).'
 };
 var hd3done = 0;
+var hd3CaseAttempt = {'1':1, '2':1, '3':1};
+var hd3PendingExplain = {}; /* cases solved correctly on attempt 1: explanation held until all 3 cases are resolved (strict rule: no explanations on a partially-correct attempt 1) */
+var hd3Hints = {
+  '1': 'Ôn lại triệu chứng và xử trí ngộ độc cấp morphin.',
+  '2': 'Ôn lại triệu chứng và xử trí ngộ độc aconitin trong rễ phụ tử.',
+  '3': 'Ôn lại triệu chứng và xử trí ngộ độc atropin trong cây Cà độc dược.'
+};
 document.querySelectorAll('.case').forEach(function(caseEl){
   var caseId = caseEl.getAttribute('data-case');
   var fb = caseEl.querySelector('.fb');
@@ -531,19 +622,46 @@ document.querySelectorAll('.case').forEach(function(caseEl){
         opt.classList.add('correct'); opt.classList.remove('wrong');
         caseEl.querySelectorAll('.opt').forEach(function(o){ o.disabled = true; });
         fb.className = 'fb show ok';
-        fb.textContent = feedbacks[caseId];
+        if (hd3CaseAttempt[caseId] === 1){
+          /* strict rule: partially-correct attempt 1 shows marking only, no explanation yet */
+          hd3PendingExplain[caseId] = true;
+          fb.textContent = 'Đúng — quyết định này chính xác.';
+        } else {
+          fb.textContent = feedbacks[caseId];
+        }
         hd3done++;
         document.getElementById('scoreHD3').textContent = hd3done + '/3';
         if (hd3done === 3){
           var d = document.getElementById('hintHD3Done');
           d.innerHTML = 'Bạn đã ra đúng cả 3 quyết định.<span class="note">Tiêu chí chấm của giảng viên: đúng quyết định (50%), đúng căn cứ từ bài giảng (30%), diễn đạt rõ ràng (20%).</span>';
           d.className = 'hint show done';
+          /* activity complete: now reveal the explanations held back from attempt-1-correct cases */
+          Object.keys(hd3PendingExplain).forEach(function(id){
+            var pfb = document.querySelector('.case[data-case="' + id + '"] .fb');
+            if (pfb) pfb.textContent = feedbacks[id];
+          });
+          hd3PendingExplain = {};
         }
       } else {
         opt.classList.add('wrong','shake');
         setTimeout(function(){ opt.classList.remove('shake'); }, 700);
-        fb.className = 'fb show no';
-        fb.textContent = 'Chưa đúng — ' + (opt.getAttribute('data-why') || 'hãy đọc lại dấu hiệu của ca này.') + ' Hãy chọn lại.';
+        if (hd3CaseAttempt[caseId] === 1){
+          hd3CaseAttempt[caseId] = 2;
+          fb.className = 'fb show no';
+          fb.textContent = 'Chưa đúng — hãy đọc gợi ý ôn tập bên dưới rồi chọn lại.';
+          var hb = document.getElementById('hintBox' + caseId);
+          hb.innerHTML = '<strong>Gợi ý ôn tập</strong><ul><li>' + hd3Hints[caseId] + '</li></ul>';
+          hb.classList.add('show');
+          document.getElementById('hd3Reminder').classList.add('show');
+        } else {
+          solved = true;
+          caseEl.querySelectorAll('.opt').forEach(function(o){
+            if (o.getAttribute('data-correct') === '1') o.classList.add('correct');
+            o.disabled = true;
+          });
+          fb.className = 'fb show ok';
+          fb.textContent = 'Đáp án đúng: ' + feedbacks[caseId];
+        }
       }
     });
   });
