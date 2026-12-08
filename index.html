@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Hoạt động tương tác Bài 7 — Theo dấu một alkaloid</title>
+<style>
+:root{
+  --bg:#f7f2f8; --bg2:#efe6f2; --card:#ffffff; --ink:#2b2130; --muted:#6b5b70;
+  --line:#ddd0e2; --accent:#7c2d5e; --accent2:#b83a6b; --poppy:#d94f6a;
+  --ok:#1e7d46; --okbg:#e6f5ec; --bad:#b3261e; --badbg:#fdecea;
+  --zone:#fbf7fc; --chip:#fdf2f5; --gold:#fdf6e3; --goldline:#e5cf8a;
+  --shadow:0 2px 10px rgba(80,40,90,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#1d1620; --bg2:#251b2a; --card:#2b2133; --ink:#f2eaf5; --muted:#c4b3cc;
+    --line:#4a3a55; --accent:#e08bb8; --accent2:#f0a3c0; --poppy:#f08aa0;
+    --ok:#7fd6a4; --okbg:#1e3d2c; --bad:#ff9d94; --badbg:#472422;
+    --zone:#241b2c; --chip:#3a2436; --gold:#3a3220; --goldline:#8a7648;
+    --shadow:0 2px 10px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg); color:var(--ink); line-height:1.55; font-size:16px;
+  overflow-x:hidden;
+}
+.bgdecor{position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.5}
+.wrap{position:relative; z-index:1; max-width:860px; margin:0 auto; padding:20px 14px 28px}
+header.top{text-align:left; padding:10px 2px 4px}
+h1{font-size:1.55rem; line-height:1.25; margin:0 0 6px; color:var(--accent); font-weight:800; letter-spacing:-.01em}
+.subtitle{color:var(--muted); font-size:.98rem; margin:0 0 12px}
+.goldrule{
+  background:var(--gold); border:1px solid var(--goldline); border-radius:10px;
+  padding:10px 14px; font-style:italic; font-size:.98rem;
+}
+.meta{color:var(--muted); font-size:.86rem; margin-top:10px}
+section.act{
+  background:var(--card); border:1px solid var(--line); border-radius:14px;
+  box-shadow:var(--shadow); padding:18px 16px 20px; margin-top:20px;
+}
+section.act h2{font-size:1.18rem; margin:0 0 4px; line-height:1.35; color:var(--ink)}
+.lo{color:var(--muted); font-size:.84rem; margin:0 0 10px}
+.debai{
+  background:var(--bg2); border-left:4px solid var(--accent2); border-radius:0 10px 10px 0;
+  padding:10px 14px; margin:0 0 16px; font-size:.97rem;
+}
+.debai strong{color:var(--accent)}
+h3.round{font-size:1.02rem; margin:18px 0 8px; color:var(--accent)}
+h3.round:first-of-type{margin-top:4px}
+.score-line{font-size:.9rem; color:var(--muted); margin:4px 0 10px}
+.score-line b{color:var(--ink)}
+.tray{
+  display:flex; flex-wrap:wrap; gap:10px; min-height:52px;
+  border:1.5px dashed var(--line); border-radius:10px; padding:10px; background:var(--zone);
+}
+.tray:empty::after{content:"Khay đã trống — các thẻ đã được nối hết."; color:var(--muted); font-size:.88rem}
+.chip{
+  background:var(--chip); border:1.5px solid var(--accent2); color:var(--ink);
+  border-radius:10px; padding:10px 14px; font-size:.95rem; font-weight:600;
+  cursor:grab; user-select:none; -webkit-user-select:none; touch-action:manipulation;
+  min-height:44px; display:inline-flex; align-items:center; gap:6px; max-width:100%;
+}
+.chip.symptom{font-weight:500; font-size:.92rem; text-align:left}
+.chip.selected{outline:3px solid var(--accent); outline-offset:1px; background:var(--bg2)}
+.chip.locked{cursor:default; background:var(--okbg); border-color:var(--ok); color:var(--ink)}
+.chip .tick{color:var(--ok); font-weight:800}
+.zones{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px}
+@media (max-width:560px){ .zones{grid-template-columns:1fr} }
+.zone{
+  border:1.5px solid var(--line); border-radius:10px; background:var(--zone);
+  padding:10px 12px; min-height:96px; cursor:pointer;
+}
+.zone.dragover{border-color:var(--accent); background:var(--bg2)}
+.zone .zlabel{font-weight:700; font-size:.95rem; margin-bottom:8px; display:block}
+.zone .zlabel small{display:block; font-weight:400; color:var(--muted); font-size:.8rem}
+.zone .slot{display:flex; flex-wrap:wrap; gap:8px; min-height:44px; align-items:flex-start}
+.zone .slot:empty::after{content:"Thả thẻ vào đây"; color:var(--muted); font-size:.85rem; border:1px dashed var(--line); border-radius:8px; padding:9px 12px; width:100%}
+.hint{
+  display:none; margin-top:12px; border-radius:10px; padding:10px 14px; font-size:.93rem;
+}
+.hint.show{display:block}
+.hint.err{background:var(--badbg); border:1px solid var(--bad); color:var(--ink)}
+.hint.done{background:var(--okbg); border:1px solid var(--ok); color:var(--ink)}
+.hint .note{display:block; margin-top:6px; font-size:.9rem; color:var(--muted)}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.shake{animation:shake .3s ease 2}
+@media (prefers-reduced-motion: reduce){ .shake{animation:none} }
+/* HD2 */
+.order-list{display:flex; flex-direction:column; gap:10px; margin:0; padding:0; list-style:none}
+.order-item{
+  display:flex; align-items:center; gap:10px; background:var(--zone);
+  border:1.5px solid var(--line); border-radius:10px; padding:10px 12px; min-height:52px;
+}
+.order-item[draggable="true"]{cursor:grab}
+.order-item.dragover{border-color:var(--accent)}
+.order-item .pos{
+  flex:0 0 30px; width:30px; height:30px; border-radius:50%;
+  background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center;
+  font-weight:700; font-size:.9rem;
+}
+@media (prefers-color-scheme: dark){ .order-item .pos{color:#241425} }
+.order-item .txt{flex:1; font-size:.95rem}
+.order-item.mark-ok{border-color:var(--ok); background:var(--okbg)}
+.order-item.mark-bad{border-color:var(--bad); background:var(--badbg)}
+.mvbtns{display:flex; flex-direction:column; gap:4px}
+.mvbtns button{
+  width:40px; height:36px; border-radius:8px; border:1.5px solid var(--line);
+  background:var(--card); color:var(--ink); font-size:1rem; cursor:pointer; line-height:1;
+}
+.mvbtns button:active{background:var(--bg2)}
+.btn{
+  display:inline-block; margin-top:14px; background:var(--accent); color:#fff; border:none;
+  border-radius:10px; padding:12px 22px; font-size:1rem; font-weight:700; cursor:pointer; min-height:48px;
+}
+@media (prefers-color-scheme: dark){ .btn{color:#241425} }
+.btn.secondary{background:var(--card); color:var(--accent); border:1.5px solid var(--accent)}
+.feedback{display:none; margin-top:12px; border-radius:10px; padding:10px 14px; font-size:.93rem}
+.feedback.show{display:block}
+.feedback.info{background:var(--bg2); border:1px solid var(--line)}
+.feedback.done{background:var(--okbg); border:1px solid var(--ok)}
+.timeline-box{display:none; margin-top:16px}
+.timeline-box.show{display:block}
+.timeline-box svg{width:100%; height:auto; display:block; background:var(--zone); border:1px solid var(--line); border-radius:10px}
+/* HD3 */
+.scenario{
+  background:var(--bg2); border-radius:10px; padding:12px 14px; font-size:.95rem; margin-bottom:6px;
+}
+.case{border-top:1px solid var(--line); padding-top:16px; margin-top:18px}
+.case:first-of-type{border-top:none; padding-top:4px; margin-top:8px}
+.case h3{font-size:1.02rem; margin:0 0 8px; color:var(--accent)}
+.case p.q{margin:0 0 12px; font-size:.97rem}
+.opts{display:flex; flex-direction:column; gap:10px}
+.opt{
+  text-align:left; background:var(--zone); border:1.5px solid var(--line); color:var(--ink);
+  border-radius:10px; padding:12px 14px; font-size:.95rem; cursor:pointer; min-height:48px; line-height:1.5;
+  font-family:inherit; width:100%;
+}
+.opt:hover{border-color:var(--accent2)}
+.opt.correct{border-color:var(--ok); background:var(--okbg); font-weight:600}
+.opt.wrong{border-color:var(--bad); background:var(--badbg)}
+.opt:disabled{cursor:default; opacity:.85}
+.fb{display:none; margin-top:10px; border-radius:10px; padding:10px 14px; font-size:.93rem}
+.fb.show{display:block}
+.fb.ok{background:var(--okbg); border:1px solid var(--ok)}
+.fb.no{background:var(--badbg); border:1px solid var(--bad)}
+textarea.why{
+  width:100%; margin-top:10px; border:1.5px solid var(--line); border-radius:10px;
+  padding:10px 12px; font-family:inherit; font-size:.93rem; background:var(--card); color:var(--ink);
+  min-height:56px; resize:vertical;
+}
+label.why-label{display:block; margin-top:12px; font-size:.86rem; color:var(--muted)}
+footer.src{position:relative; z-index:1; max-width:860px; margin:0 auto; padding:0 14px 24px; color:var(--muted); font-size:.85rem}
+</style>
+</head>
+<body>
+<!-- Nền minh họa tự chứa: hoa anh túc + dụng cụ phòng xét nghiệm (SVG) -->
+<svg class="bgdecor" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMin slice" viewBox="0 0 800 600" aria-hidden="true">
+  <g fill="none" stroke="#b83a6b" stroke-width="2" opacity="0.20">
+    <circle cx="90" cy="70" r="26"/><circle cx="90" cy="70" r="10" fill="#b83a6b" stroke="none"/>
+    <path d="M64 70 q26-34 52 0 M64 70 q26 34 52 0 M90 44 q-30 26 0 52 M90 44 q30 26 0 52"/>
+    <circle cx="720" cy="120" r="20"/><circle cx="720" cy="120" r="8" fill="#b83a6b" stroke="none"/>
+    <path d="M700 120 q20-26 40 0 M700 120 q20 26 40 0"/>
+    <circle cx="690" cy="480" r="30"/><circle cx="690" cy="480" r="11" fill="#7c2d5e" stroke="none"/>
+    <path d="M660 480 q30-38 60 0 M660 480 q30 38 60 0 M690 450 q-34 30 0 60 M690 450 q34 30 0 60" stroke="#7c2d5e"/>
+  </g>
+  <g stroke="#7c2d5e" stroke-width="2" fill="none" opacity="0.16">
+    <path d="M60 520 h44 l-8 60 h-28 z"/><path d="M66 545 h32"/>
+    <path d="M740 300 h10 v60 h-10 z"/><rect x="728" y="290" width="34" height="10"/>
+    <rect x="30" y="300" width="70" height="46" rx="4"/><path d="M38 312 h54 M38 324 h54 M38 336 h54"/>
+  </g>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Hoạt động tương tác Bài 7 — Theo dấu một alkaloid</h1>
+    <p class="subtitle">Các chất độc hữu cơ được phân lập bằng cách chiết ở môi trường kiềm (Độc chất DK1033)</p>
+    <div class="goldrule">“Mỗi alkaloid để lại một dấu vết — liều độc, triệu chứng và phản ứng kiểm nghiệm của riêng nó.”</div>
+    <p class="meta">Mục tiêu đo: LO4, LO6, LO7, LO8 · Thời lượng khoảng 20 phút · Làm trên máy tính bằng kéo – thả, trên điện thoại bằng chạm – chạm.</p>
+  </header>
+
+  <!-- ============ HĐ1 ============ -->
+  <section class="act" id="hd1">
+    <h2>HĐ1 — Nối đúng “căn cước” của chất độc: liều độc và triệu chứng nhận diện</h2>
+    <p class="lo">Mục tiêu: LO6, LO7, LO8</p>
+    <div class="debai"><strong>Đề bài:</strong> Kéo mỗi thẻ chất độc vào đúng ngăn liều độc (Vòng A) và kéo mỗi nhóm triệu chứng vào đúng ngăn chất độc (Vòng B). Làm xong cả hai vòng mới được tính hoàn thành.</div>
+
+    <h3 class="round">Vòng A — Nối chất độc với liều độc</h3>
+    <p class="score-line">Đã nối đúng: <b id="scoreA">0/4</b></p>
+    <div class="tray" id="trayA" aria-label="Khay thẻ Vòng A">
+      <div class="chip" role="button" draggable="true" data-round="A" data-id="aconitin" tabindex="0">Aconitin</div>
+      <div class="chip" role="button" draggable="true" data-round="A" data-id="atropin" tabindex="0">Atropin</div>
+      <div class="chip" role="button" draggable="true" data-round="A" data-id="amphetamin" tabindex="0">Amphetamin</div>
+      <div class="chip" role="button" draggable="true" data-round="A" data-id="cocain" tabindex="0">Cocain</div>
+    </div>
+    <div class="zones" id="zonesA">
+      <div class="zone" role="button" tabindex="0" data-round="A" data-accept="atropin"><span class="zlabel">Liều độc khoảng 100 mg ở người lớn<small>Thả thẻ chất độc tương ứng</small></span><div class="slot"></div></div>
+      <div class="zone" role="button" tabindex="0" data-round="A" data-accept="cocain"><span class="zlabel">Liều chết khoảng 0,5 g ở người lớn<small>Thả thẻ chất độc tương ứng</small></span><div class="slot"></div></div>
+      <div class="zone" role="button" tabindex="0" data-round="A" data-accept="aconitin"><span class="zlabel">LD 2–3 mg ở người lớn<small>Thả thẻ chất độc tương ứng</small></span><div class="slot"></div></div>
+      <div class="zone" role="button" tabindex="0" data-round="A" data-accept="amphetamin"><span class="zlabel">LD khoảng 0,25 g ở người lớn<small>Thả thẻ chất độc tương ứng</small></span><div class="slot"></div></div>
+    </div>
+    <div class="hint" id="hintA" role="status"></div>
+
+    <h3 class="round">Vòng B — Nối nhóm triệu chứng với chất độc</h3>
+    <p class="score-line">Đã nối đúng: <b id="scoreB">0/4</b></p>
+    <div class="tray" id="trayB" aria-label="Khay thẻ Vòng B">
+      <div class="chip symptom" role="button" draggable="true" data-round="B" data-id="opioid" tabindex="0">Co đồng tử, ức chế hô hấp, hạ thân nhiệt</div>
+      <div class="chip symptom" role="button" draggable="true" data-round="B" data-id="kichthich" tabindex="0">Giãn đồng tử, tim đập nhanh, tăng huyết áp, nhịp thở tăng</div>
+      <div class="chip symptom" role="button" draggable="true" data-round="B" data-id="atropin" tabindex="0">Niêm mạc khô, không nuốt được, không nói được; hoang tưởng, ảo giác</div>
+      <div class="chip symptom" role="button" draggable="true" data-round="B" data-id="aconitin" tabindex="0">Kim châm ở lưỡi lan ra họng, mặt; kiến bò ở tay, ngón chân</div>
+    </div>
+    <div class="zones" id="zonesB">
+      <div class="zone" role="button" tabindex="0" data-round="B" data-accept="atropin"><span class="zlabel">Atropin<small>Thả nhóm triệu chứng tương ứng</small></span><div class="slot"></div></div>
+      <div class="zone" role="button" tabindex="0" data-round="B" data-accept="opioid"><span class="zlabel">Opioid<small>Thả nhóm triệu chứng tương ứng</small></span><div class="slot"></div></div>
+      <div class="zone" role="button" tabindex="0" data-round="B" data-accept="aconitin"><span class="zlabel">Aconitin<small>Thả nhóm triệu chứng tương ứng</small></span><div class="slot"></div></div>
+      <div class="zone" role="button" tabindex="0" data-round="B" data-accept="kichthich"><span class="zlabel">Chất kích thích (cocain, amphetamin)<small>Thả nhóm triệu chứng tương ứng</small></span><div class="slot"></div></div>
+    </div>
+    <div class="hint" id="hintB" role="status"></div>
+    <div class="hint" id="hintHD1Done" role="status"></div>
+  </section>
+
+  <!-- ============ HĐ2 ============ -->
+  <section class="act" id="hd2">
+    <h2>HĐ2 — Sắp xếp: Vẽ lại diễn tiến ngộ độc cấp opioid</h2>
+    <p class="lo">Mục tiêu: LO4</p>
+    <div class="debai"><strong>Đề bài:</strong> Kéo 6 thẻ dưới đây vào đúng thứ tự diễn tiến của ngộ độc cấp liều cao các opiat, từ lúc dùng liều cao đến lúc tử vong.</div>
+    <p class="score-line">Trên điện thoại: dùng nút ↑ ↓ ở mỗi thẻ để di chuyển. Trên máy tính: kéo – thả thẻ hoặc dùng nút ↑ ↓.</p>
+    <ol class="order-list" id="orderList">
+      <li class="order-item" draggable="true" data-id="a"><span class="pos"></span><span class="txt">Ngừng thở, tím tái.</span><span class="mvbtns"><button type="button" data-mv="-1" aria-label="Di chuyển lên">↑</button><button type="button" data-mv="1" aria-label="Di chuyển xuống">↓</button></span></li>
+      <li class="order-item" draggable="true" data-id="e"><span class="pos"></span><span class="txt">Hô hấp bị ức chế.</span><span class="mvbtns"><button type="button" data-mv="-1" aria-label="Di chuyển lên">↑</button><button type="button" data-mv="1" aria-label="Di chuyển xuống">↓</button></span></li>
+      <li class="order-item" draggable="true" data-id="b"><span class="pos"></span><span class="txt">Dùng liều cao.</span><span class="mvbtns"><button type="button" data-mv="-1" aria-label="Di chuyển lên">↑</button><button type="button" data-mv="1" aria-label="Di chuyển xuống">↓</button></span></li>
+      <li class="order-item" draggable="true" data-id="f"><span class="pos"></span><span class="txt">Ngủ say, mất phản ứng khi kích thích, mất phản xạ mắt, nuốt.</span><span class="mvbtns"><button type="button" data-mv="-1" aria-label="Di chuyển lên">↑</button><button type="button" data-mv="1" aria-label="Di chuyển xuống">↓</button></span></li>
+      <li class="order-item" draggable="true" data-id="d"><span class="pos"></span><span class="txt">Sau 15–30 phút: buồn nôn và nôn, buồn ngủ.</span><span class="mvbtns"><button type="button" data-mv="-1" aria-label="Di chuyển lên">↑</button><button type="button" data-mv="1" aria-label="Di chuyển xuống">↓</button></span></li>
+      <li class="order-item" draggable="true" data-id="c"><span class="pos"></span><span class="txt">Chết sau 2–3 giờ do suy hô hấp.</span><span class="mvbtns"><button type="button" data-mv="-1" aria-label="Di chuyển lên">↑</button><button type="button" data-mv="1" aria-label="Di chuyển xuống">↓</button></span></li>
+    </ol>
+    <button class="btn" type="button" id="checkOrder">Kiểm tra</button>
+    <div class="feedback" id="orderFb" role="status"></div>
+    <div class="timeline-box" id="timelineBox">
+      <h3 class="round">Sơ đồ diễn tiến ngộ độc cấp opioid</h3>
+      <div id="timelineSvgWrap"></div>
+      <button class="btn secondary" type="button" id="downloadSvg">Tải sơ đồ về (SVG)</button>
+    </div>
+  </section>
+
+  <!-- ============ HĐ3 ============ -->
+  <section class="act" id="hd3">
+    <h2>HĐ3 — Ca trực cấp cứu</h2>
+    <p class="lo">Mục tiêu: LO4, LO7, LO8</p>
+    <div class="debai"><strong>Đề bài:</strong> Bạn là dược sĩ trực cấp cứu. Ba bệnh nhân đến cùng lúc, mỗi người một dấu vết khác nhau. Đọc kỹ từng ca, chọn đúng chất độc và đúng xử trí — mỗi quyết định đều có giải thích vì sao.</div>
+    <div class="scenario">21 giờ, bạn là dược sĩ trực cấp cứu. Ba bệnh nhân được đưa đến cùng lúc, mỗi người một dấu hiệu khác nhau. Bạn có 3 quyết định phải đưa ra trước khi bác sĩ trực đến. Tình huống giả định, không phải ca bệnh thật.</div>
+    <p class="score-line">Đã ra đúng: <b id="scoreHD3">0/3</b> quyết định</p>
+
+    <div class="case" data-case="1">
+      <h3>Quyết định 1 — Ca ngộ độc morphin</h3>
+      <p class="q">Bệnh nhân ngộ độc liều cao morphin, buồn nôn, nôn, buồn ngủ rồi ngủ say, mất phản xạ, hô hấp bắt đầu bị ức chế. Bạn chọn xử trí nào?</p>
+      <div class="opts">
+        <button type="button" class="opt" data-correct="0" data-why="Đó là xử trí ngộ độc aconitin.">Loại chất độc ra khỏi cơ thể; cho uống dung dịch lugol, tannin, sưởi ấm, điều trị triệu chứng.</button>
+        <button type="button" class="opt" data-correct="0" data-why="Đó là xử trí ngộ độc atropin.">Rửa dạ dày với dung dịch tannin 4% hoặc lugol, dùng barbiturat hay cloral hydrat để chống độc.</button>
+        <button type="button" class="opt" data-correct="1">Cho uống than hoạt hoặc tannin, uống KMnO<sub>4</sub> 2% để oxy hóa morphin, điều trị các triệu chứng.</button>
+        <button type="button" class="opt" data-correct="0" data-why="Đó là xử trí ngộ độc amphetamin.">Dùng barbiturat tác dụng kéo dài, chú ý theo dõi tim và huyết áp trong suốt quá trình.</button>
+      </div>
+      <label class="why-label" for="why1">Viết căn cứ của bạn (không bắt buộc)</label>
+      <textarea class="why" id="why1" placeholder="Ví dụ: dựa vào triệu chứng… và mục… của bài giảng"></textarea>
+      <div class="fb" role="status"></div>
+    </div>
+
+    <div class="case" data-case="2">
+      <h3>Quyết định 2 — Ca uống nhầm rễ phụ tử</h3>
+      <p class="q">Bệnh nhân uống nhầm rễ một cây thuốc, thấy cảm giác kim châm ở lưỡi lan ra họng, mặt, sau đó sợ hãi, nôn, chóng mặt, thân nhiệt hạ, nhịp thở chậm. Bạn nhận diện chất độc nào và xử trí ra sao?</p>
+      <div class="opts">
+        <button type="button" class="opt" data-correct="0" data-why="Nhận diện sai chất độc: cảm giác kim châm ở lưỡi là dấu vết của aconitin, không phải atropin.">Atropin trong cây Cà độc dược; xử trí bằng dung dịch lugol, tannin, sưởi ấm, điều trị triệu chứng.</button>
+        <button type="button" class="opt" data-correct="0" data-why="Cả nhận diện và xử trí đều chưa khớp: đó là nhận diện atropin kèm xử trí opioid.">Atropin trong cây Cà độc dược; xử trí bằng than hoạt hoặc tannin, uống KMnO<sub>4</sub> 2%.</button>
+        <button type="button" class="opt" data-correct="1">Aconitin trong rễ phụ tử; xử trí bằng dung dịch lugol, tannin, sưởi ấm, điều trị triệu chứng.</button>
+        <button type="button" class="opt" data-correct="0" data-why="Nhận diện aconitin đúng, nhưng xử trí đó là của ngộ độc atropin.">Aconitin trong rễ phụ tử; xử trí bằng rửa dạ dày với dung dịch tannin 4% hoặc lugol, dùng barbiturat hay cloral hydrat.</button>
+      </div>
+      <label class="why-label" for="why2">Viết căn cứ của bạn (không bắt buộc)</label>
+      <textarea class="why" id="why2" placeholder="Ví dụ: dựa vào triệu chứng… và mục… của bài giảng"></textarea>
+      <div class="fb" role="status"></div>
+    </div>
+
+    <div class="case" data-case="3">
+      <h3>Quyết định 3 — Ca ăn quả Cà độc dược</h3>
+      <p class="q">Bệnh nhân ăn quả một cây thuộc họ Solanaceae, đồng tử giãn, niêm mạc khô đến mức không nuốt được, không nói được, hoang tưởng, ảo giác. Bạn nhận diện chất độc nào và xử trí ra sao?</p>
+      <div class="opts">
+        <button type="button" class="opt" data-correct="0" data-why="Cả nhận diện và xử trí đều chưa khớp: đó là nhận diện aconitin kèm xử trí aconitin.">Aconitin trong rễ phụ tử; cho uống dung dịch lugol, tannin, sưởi ấm, điều trị triệu chứng.</button>
+        <button type="button" class="opt" data-correct="0" data-why="Nhận diện atropin đúng, nhưng xử trí đó là của ngộ độc opioid.">Atropin trong cây Cà độc dược; cho uống than hoạt hoặc tannin, uống KMnO<sub>4</sub> 2% để oxy hóa morphin.</button>
+        <button type="button" class="opt" data-correct="0" data-why="Nhận diện sai chất độc: đồng tử giãn, niêm mạc khô, hoang tưởng, ảo giác là dấu vết của atropin, không phải aconitin.">Aconitin trong rễ phụ tử; rửa dạ dày kịp thời với dung dịch tannin 4% hoặc lugol, dùng barbiturat hay cloral hydrat để chống độc.</button>
+        <button type="button" class="opt" data-correct="1">Atropin trong cây Cà độc dược; rửa dạ dày kịp thời với dung dịch tannin 4% hoặc lugol, dùng barbiturat hay cloral hydrat để chống độc.</button>
+      </div>
+      <label class="why-label" for="why3">Viết căn cứ của bạn (không bắt buộc)</label>
+      <textarea class="why" id="why3" placeholder="Ví dụ: dựa vào triệu chứng… và mục… của bài giảng"></textarea>
+      <div class="fb" role="status"></div>
+    </div>
+
+    <div class="hint" id="hintHD3Done" role="status"></div>
+  </section>
+</div>
+
+<footer class="src">Nguồn: Nguyễn Thị Thu Hạnh (2026), Bài giảng Độc chất học, Chương 7.</footer>
+
+<script>
+(function(){
+"use strict";
+/* ---------- HĐ1: kéo–thả + chạm–chạm ---------- */
+var selectedChip = null;
+var scores = {A:0, B:0};
+var totals = {A:4, B:4};
+
+function clearSelection(){
+  document.querySelectorAll('.chip.selected').forEach(function(c){ c.classList.remove('selected'); });
+  selectedChip = null;
+}
+function showHint(round, html, cls){
+  var h = document.getElementById('hint'+round);
+  h.innerHTML = html;
+  h.className = 'hint show ' + cls;
+}
+function tryPlace(chip, zone){
+  var round = chip.getAttribute('data-round');
+  if (chip.getAttribute('data-id') === zone.getAttribute('data-accept')){
+    chip.classList.add('locked');
+    chip.setAttribute('draggable','false');
+    chip.removeAttribute('tabindex');
+    if (!chip.querySelector('.tick')){
+      var t = document.createElement('span'); t.className='tick'; t.textContent='✓'; chip.appendChild(t);
+    }
+    zone.querySelector('.slot').appendChild(chip);
+    scores[round]++;
+    document.getElementById('score'+round).textContent = scores[round] + '/' + totals[round];
+    showHint(round, 'Đúng rồi — thẻ đã khóa vào ngăn.', 'done');
+    clearSelection();
+    if (scores.A===4 && scores.B===4){
+      var d = document.getElementById('hintHD1Done');
+      d.innerHTML = 'Bạn đã nối đúng 8/8 cặp.<span class="note">Cặp dễ nhầm nhất là co đồng tử (opioid) với giãn đồng tử (chất kích thích, atropin).</span>';
+      d.className = 'hint show done';
+    }
+  } else {
+    chip.classList.add('shake');
+    setTimeout(function(){ chip.classList.remove('shake'); }, 700);
+    var msg = (round==='A')
+      ? 'Sai rồi — hãy nhớ cặp ‘chất độc – liều độc’. Thử lại nhé.'
+      : 'Sai rồi — hãy nhớ cặp ‘triệu chứng – chất độc’. Thử lại nhé.';
+    showHint(round, msg, 'err');
+    /* thẻ trở lại khay */
+    var tray = document.getElementById('tray'+round);
+    if (chip.parentElement !== tray) tray.appendChild(chip);
+    clearSelection();
+  }
+}
+document.querySelectorAll('.chip').forEach(function(chip){
+  chip.addEventListener('dragstart', function(e){
+    if (chip.classList.contains('locked')){ e.preventDefault(); return; }
+    e.dataTransfer.setData('text/plain', chip.getAttribute('data-round')+':'+chip.getAttribute('data-id'));
+    e.dataTransfer.effectAllowed = 'move';
+    window.__dragChip = chip;
+  });
+  chip.addEventListener('click', function(){
+    if (chip.classList.contains('locked')) return;
+    if (selectedChip === chip){ clearSelection(); return; }
+    clearSelection();
+    selectedChip = chip;
+    chip.classList.add('selected');
+  });
+  chip.addEventListener('keydown', function(e){
+    if ((e.key==='Enter'||e.key===' ') && !chip.classList.contains('locked')){
+      e.preventDefault(); chip.click();
+    }
+  });
+});
+document.querySelectorAll('.zone').forEach(function(zone){
+  zone.addEventListener('dragover', function(e){
+    e.preventDefault(); zone.classList.add('dragover');
+  });
+  zone.addEventListener('dragleave', function(){ zone.classList.remove('dragover'); });
+  zone.addEventListener('drop', function(e){
+    e.preventDefault(); zone.classList.remove('dragover');
+    var chip = window.__dragChip;
+    if (chip && chip.getAttribute('data-round') === zone.getAttribute('data-round') && !chip.classList.contains('locked')){
+      tryPlace(chip, zone);
+    }
+    window.__dragChip = null;
+  });
+  zone.addEventListener('keydown', function(e){
+    if (e.key==='Enter'||e.key===' '){ e.preventDefault(); zone.click(); }
+  });
+  zone.addEventListener('click', function(){
+    if (selectedChip && selectedChip.getAttribute('data-round') === zone.getAttribute('data-round')){
+      tryPlace(selectedChip, zone);
+    }
+  });
+});
+document.querySelectorAll('.tray').forEach(function(tray){
+  tray.addEventListener('dragover', function(e){ e.preventDefault(); });
+  tray.addEventListener('drop', function(e){
+    e.preventDefault();
+    var chip = window.__dragChip;
+    if (chip && !chip.classList.contains('locked')) tray.appendChild(chip);
+    window.__dragChip = null;
+  });
+});
+
+/* ---------- HĐ2: sắp xếp ---------- */
+var correctOrder = ['b','d','f','e','a','c'];
+var list = document.getElementById('orderList');
+function renumber(){
+  list.querySelectorAll('.order-item').forEach(function(item, i){
+    item.querySelector('.pos').textContent = (i+1);
+  });
+}
+renumber();
+var dragItem = null;
+list.querySelectorAll('.order-item').forEach(function(item){
+  item.addEventListener('dragstart', function(e){
+    dragItem = item;
+    e.dataTransfer.effectAllowed = 'move';
+    try{ e.dataTransfer.setData('text/plain', item.getAttribute('data-id')); }catch(_){}
+  });
+  item.addEventListener('dragover', function(e){
+    e.preventDefault();
+    if (dragItem && dragItem !== item) item.classList.add('dragover');
+  });
+  item.addEventListener('dragleave', function(){ item.classList.remove('dragover'); });
+  item.addEventListener('drop', function(e){
+    e.preventDefault(); item.classList.remove('dragover');
+    if (dragItem && dragItem !== item){
+      var items = Array.prototype.slice.call(list.children);
+      var from = items.indexOf(dragItem), to = items.indexOf(item);
+      if (from < to) list.insertBefore(dragItem, item.nextSibling);
+      else list.insertBefore(dragItem, item);
+      renumber(); clearMarks();
+    }
+    dragItem = null;
+  });
+  item.querySelectorAll('.mvbtns button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var dir = parseInt(btn.getAttribute('data-mv'), 10);
+      if (dir < 0 && item.previousElementSibling) list.insertBefore(item, item.previousElementSibling);
+      if (dir > 0 && item.nextElementSibling) list.insertBefore(item.nextElementSibling, item);
+      renumber(); clearMarks();
+    });
+  });
+});
+function clearMarks(){
+  list.querySelectorAll('.order-item').forEach(function(i){ i.classList.remove('mark-ok','mark-bad'); });
+  var fb = document.getElementById('orderFb');
+  fb.className = 'feedback'; fb.innerHTML = '';
+  document.getElementById('timelineBox').classList.remove('show');
+}
+function buildTimelineSVG(){
+  var steps = [
+    {t:'Dùng liều cao', s:'Bắt đầu'},
+    {t:'Buồn nôn, nôn, buồn ngủ', s:'Sau 15–30 phút'},
+    {t:'Ngủ say, mất phản ứng, mất phản xạ', s:'Tiếp theo'},
+    {t:'Hô hấp bị ức chế', s:'Tiếp theo'},
+    {t:'Ngừng thở, tím tái', s:'Nặng'},
+    {t:'Chết do suy hô hấp', s:'Sau 2–3 giờ'}
+  ];
+  var W = 760, boxW = 112, gap = 14, H = 170;
+  var s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Sơ đồ diễn tiến ngộ độc cấp opioid">';
+  s += '<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="#fbf7fc"/>';
+  s += '<text x="16" y="28" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#7c2d5e">Diễn tiến ngộ độc cấp opioid (liều cao)</text>';
+  steps.forEach(function(st, i){
+    var x = 16 + i*(boxW+gap);
+    s += '<rect x="'+x+'" y="52" width="'+boxW+'" height="86" rx="10" fill="#ffffff" stroke="#b83a6b" stroke-width="1.5"/>';
+    s += '<circle cx="'+(x+boxW/2)+'" cy="72" r="11" fill="#7c2d5e"/>';
+    s += '<text x="'+(x+boxW/2)+'" y="77" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">'+(i+1)+'</text>';
+    var words = st.t.split(' ');
+    var lines = ['']; words.forEach(function(w){ var cur = lines[lines.length-1]; if ((cur+' '+w).trim().length > 15) lines.push(w); else lines[lines.length-1] = (cur+' '+w).trim(); });
+    lines.slice(0,3).forEach(function(ln, li){
+      s += '<text x="'+(x+boxW/2)+'" y="'+(94+li*14)+'" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#2b2130">'+ln.replace(/&/g,'&amp;')+'</text>';
+    });
+    s += '<text x="'+(x+boxW/2)+'" y="152" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-style="italic" fill="#6b5b70">'+st.s+'</text>';
+    if (i < steps.length-1){
+      s += '<text x="'+(x+boxW+gap/2)+'" y="99" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" fill="#b83a6b">›</text>';
+    }
+  });
+  s += '</svg>';
+  return s;
+}
+var timelineSVG = buildTimelineSVG();
+document.getElementById('timelineSvgWrap').innerHTML = timelineSVG;
+document.getElementById('checkOrder').addEventListener('click', function(){
+  var items = list.querySelectorAll('.order-item');
+  var ok = 0;
+  items.forEach(function(item, i){
+    var good = item.getAttribute('data-id') === correctOrder[i];
+    item.classList.toggle('mark-ok', good);
+    item.classList.toggle('mark-bad', !good);
+    if (good) ok++;
+  });
+  var fb = document.getElementById('orderFb');
+  if (ok === 6){
+    fb.className = 'feedback show done';
+    fb.innerHTML = 'Đúng hết 6/6 thẻ. Sơ đồ diễn tiến hoàn chỉnh ở dưới đây.<span style="display:block;margin-top:6px">Ghi chú: Với morphin các triệu chứng xuất hiện nhanh, với opium và các chế phẩm của nó thì chậm hơn.</span>';
+    document.getElementById('timelineBox').classList.add('show');
+  } else {
+    fb.className = 'feedback show info';
+    fb.innerHTML = 'Bạn đặt đúng ' + ok + '/6 thẻ. Các thẻ sai được đánh dấu đỏ — hãy thử sắp lại.';
+    document.getElementById('timelineBox').classList.remove('show');
+  }
+});
+document.getElementById('downloadSvg').addEventListener('click', function(){
+  var blob = new Blob([timelineSVG], {type:'image/svg+xml;charset=utf-8'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = 'so-do-dien-tien-ngo-doc-opioid.svg';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+});
+
+/* ---------- HĐ3: ca trực ---------- */
+var feedbacks = {
+  '1': 'Đúng — xử trí ngộ độc cấp opioid: uống than hoạt hoặc tannin, uống KMnO4 2% để oxy hóa morphin, đồng thời điều trị các triệu chứng (7.1.6). B là xử trí ngộ độc atropin; C là xử trí ngộ độc aconitin; D là xử trí ngộ độc amphetamin.',
+  '2': 'Đúng — triệu chứng kim châm ở lưỡi, kiến bò ở tay, ngón chân là dấu vết của ngộ độc aconitin trong rễ phụ tử; xử trí bằng dung dịch lugol, tannin, sưởi ấm, điều trị triệu chứng (7.5). B nhận diện sai chất độc; C nhận diện đúng nhưng xử trí sai (đó là xử trí atropin); D nhận diện sai và xử trí sai (đó là xử trí opioid).',
+  '3': 'Đúng — đồng tử giãn, niêm mạc khô không nuốt được, hoang tưởng, ảo giác là dấu vết của ngộ độc atropin trong cây Cà độc dược (họ Solanaceae); xử trí: rửa dạ dày kịp thời với dung dịch tannin 4% hoặc lugol, dùng barbiturat hay cloral hydrat để chống độc, nếu nặng làm hô hấp nhân tạo (7.4). B nhận diện sai chất độc; C nhận diện đúng nhưng xử trí sai (đó là xử trí opioid); D nhận diện sai và xử trí sai (đó là xử trí aconitin).'
+};
+var hd3done = 0;
+document.querySelectorAll('.case').forEach(function(caseEl){
+  var caseId = caseEl.getAttribute('data-case');
+  var fb = caseEl.querySelector('.fb');
+  var solved = false;
+  caseEl.querySelectorAll('.opt').forEach(function(opt){
+    opt.addEventListener('click', function(){
+      if (solved) return;
+      if (opt.getAttribute('data-correct') === '1'){
+        solved = true;
+        opt.classList.add('correct'); opt.classList.remove('wrong');
+        caseEl.querySelectorAll('.opt').forEach(function(o){ o.disabled = true; });
+        fb.className = 'fb show ok';
+        fb.textContent = feedbacks[caseId];
+        hd3done++;
+        document.getElementById('scoreHD3').textContent = hd3done + '/3';
+        if (hd3done === 3){
+          var d = document.getElementById('hintHD3Done');
+          d.innerHTML = 'Bạn đã ra đúng cả 3 quyết định.<span class="note">Tiêu chí chấm của giảng viên: đúng quyết định (50%), đúng căn cứ từ bài giảng (30%), diễn đạt rõ ràng (20%).</span>';
+          d.className = 'hint show done';
+        }
+      } else {
+        opt.classList.add('wrong','shake');
+        setTimeout(function(){ opt.classList.remove('shake'); }, 700);
+        fb.className = 'fb show no';
+        fb.textContent = 'Chưa đúng — ' + (opt.getAttribute('data-why') || 'hãy đọc lại dấu hiệu của ca này.') + ' Hãy chọn lại.';
+      }
+    });
+  });
+});
+})();
+</script>
+</body>
+</html>
